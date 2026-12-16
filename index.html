@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Warren Buffett Investment Lessons</title>
+<style>
+  body {font-family: Arial, sans-serif; margin:0; background:#f5f5f5; color:#333;}
+  .container {max-width: 1000px; margin: 2rem auto; padding:0 1rem;}
+  .controls {margin-bottom:1rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap;}
+  .controls button, .controls select {padding:0.5rem 1rem; font-size:1rem;}
+  .grid {display:grid; grid-template-columns:repeat(2,1fr); gap:1.5rem; }
+  .card {background:#fff; border-radius:8px; padding:1.5rem; box-shadow:0 2px 6px rgba(0,0,0,0.1); position:relative; transition:background 0.3s, color 0.3s;}
+  .card.highlight {background:#163a24; color:#c9a227;}
+  .card h3 {margin:0 0 0.5rem; font-size:1.2rem; color:#163a24;}
+  .card p {margin:0.2rem 0; font-size:0.9rem; color:#555;}
+  .btn-speak {position:absolute; top:8px; right:8px; background:#c9a227; color:#fff; border:none; border-radius:4px; padding:0.3rem 0.5rem; font-size:0.8rem; cursor:pointer;}
+  .footer {margin-top:2rem; text-align:center; font-size:0.9rem; color:#777;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="controls">
+    <button id="playAll">▶ Play All (EN)</button>
+    <button id="stop">⏹ Stop</button>
+    <select id="speedSelect">
+      <option value="1.0">1.0x Normal</option>
+      <option value="0.8">0.8x Lento</option>
+    </select>
+  </div>
+  <div class="grid" id="lessonsGrid"></div>
+  <div class="footer">
+    <p>"Someone's sitting in the shade today because someone planted a tree a long time ago." — Warren Buffett</p>
+    <button class="btn-speak" id="footerSpeak">🔊 Speak (EN)</button>
+  </div>
+</div>
+
+<script>
+  const lessons = [
+    {
+      titleEN: "Never Lose Money",
+      titleES: "Nunca pierdas dinero",
+      phraseEN: "Rule 1: Never lose money. Rule 2: Never forget rule 1.",
+      phraseES: "Regla 1: no pierdas dinero. Regla 2: nunca olvidas la regla 1."
+    },
+    {
+      titleEN: "Price Is Not Value",
+      titleES: "Precio no es valor",
+      phraseEN: "Price is what you pay; value is what you get.",
+      phraseES: "El precio es lo que pagas; el valor es lo que recibes."
+    },
+    {
+      titleEN: "Margin of Safety",
+      titleES: "Margen de seguridad",
+      phraseEN: "Buy below what the company is really worth.",
+      phraseES: "Compra por debajo de lo que la empresa realmente vale."
+    },
+    {
+      titleEN: "Only What You Understand",
+      titleES: "Solo lo que entiendes",
+      phraseEN: "If you don't know how the business makes money, don't invest.",
+      phraseES: "Si no sabes cómo gana dinero la empresa, no inviertas."
+    },
+    {
+      titleEN: "Against the Crowd",
+      titleES: "Contra la multitud",
+      phraseEN: "Buy when everyone else is selling out of fear.",
+      phraseES: "Compra cuando todos venden por miedo."
+    },
+    {
+      titleEN: "Quality Over Bargain",
+      titleES: "Calidad antes que ganga",
+      phraseEN: "Better a wonderful company at a fair price.",
+      phraseES: "Mejor una empresa maravillosa a un precio justo."
+    },
+    {
+      titleEN: "Think Like an Owner",
+      titleES: "Piensa como dueño",
+      phraseEN: "Buy to hold for years, not to gamble.",
+      phraseES: "Compra para quedártelo años, no para apostar."
+    },
+    {
+      titleEN: "Risk Is Not Knowing",
+      titleES: "El riesgo es no saber",
+      phraseEN: "Risk comes from not knowing what you're doing.",
+      phraseES: "El riesgo viene de no saber lo que estás haciendo."
+    },
+    {
+      titleEN: "Time Works For You",
+      titleES: "El tiempo trabaja por ti",
+      phraseEN: "Compound interest does the heavy lifting.",
+      phraseES: "El interés compuesto hace el trabajo pesado."
+    },
+    {
+      titleEN: "Protect Your Reputation",
+      titleES: "Cuida tu reputación",
+      phraseEN: "It takes 20 years to build a reputation and five minutes to ruin it.",
+      phraseES: "Tarda 20 años en construirse y 5 minutos en perderse."
+    }
+  ];
+
+  const footerQuote = "Someone's sitting in the shade today because someone planted a tree a long time ago.";
+
+  const grid = document.getElementById('lessonsGrid');
+  lessons.forEach((lesson, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.index = idx;
+    card.innerHTML = `
+      <h3>${lesson.titleEN} <span style="color:#555;">(${lesson.titleES})</span></h3>
+      <p><strong>EN:</strong> ${lesson.phraseEN}</p>
+      <p><strong>ES:</strong> ${lesson.phraseES}</p>
+      <button class="btn-speak" data-idx="${idx}">🔊 Speak (EN)</button>
+    `;
+    const speakBtn = card.querySelector('.btn-speak');
+    speakBtn.addEventListener('click', (e) => {
+      e.stopPropagation(); // prevent document-level click
+      speakCard(card, lesson);
+    });
+    grid.appendChild(card);
+  });
+
+  // speak a card's English title+phrase, highlight the card
+  function speakCard(card, lesson) {
+    // remove highlight from all cards
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('highlight'));
+    // highlight this card
+    card.classList.add('highlight');
+    const utterance = new SpeechSynthesisUtterance();
+    utterance.text = `${lesson.titleEN}: ${lesson.phraseEN}`;
+    utterance.lang = 'en-US';
+    const rate = parseFloat(document.getElementById('speedSelect').value);
+    utterance.rate = rate;
+    window.speechSynthesis.speak(utterance);
+    // remove highlight when speaking finishes
+    utterance.onend = () => card.classList.remove('highlight');
+  }
+
+  // Play All (EN): speak each lesson in order, highlighting each card
+  document.getElementById('playAll').addEventListener('click', () => {
+    // cancel any ongoing speech
+    window.speechSynthesis.cancel();
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('highlight'));
+    const rate = parseFloat(document.getElementById('speedSelect').value);
+    // speak sequentially with small delays
+    function speakNext(idx) {
+      if (idx >= lessons.length) return;
+      const lesson = lessons[idx];
+      const card = grid.querySelector(`[data-index="${idx}"]`);
+      if (card) card.classList.add('highlight');
+      const utterance = new SpeechSynthesisUtterance();
+      utterance.text = `${lesson.titleEN}: ${lesson.phraseEN}`;
+      utterance.lang = 'en-US';
+      utterance.rate = rate;
+      utterance.onend = () => {
+        // remove highlight after this card finishes
+        if (card) card.classList.remove('highlight');
+        speakNext(idx + 1);
+      };
+      window.speechSynthesis.speak(utterance);
+    }
+    speakNext(0);
+  });
+
+  // Stop button: cancel speech and remove highlights
+  document.getElementById('stop').addEventListener('click', () => {
+    window.speechSynthesis.cancel();
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('highlight'));
+  });
+
+  // Footer speak button: speak the final quote in English
+  document.getElementById('footerSpeak').addEventListener('click', () => {
+    const utterance = new SpeechSynthesisUtterance();
+    utterance.text = footerQuote;
+    utterance.lang = 'en-US';
+    const rate = parseFloat(document.getElementById('speedSelect').value);
+    utterance.rate = rate;
+    window.speechSynthesis.speak(utterance);
+  });
+</script>
+</body>
+</html>
